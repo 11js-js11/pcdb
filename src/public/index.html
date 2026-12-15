@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+<meta name="description" content="Progressive web app that catalogues pc parts and compares prices across retailers." />
+<title>PCDB</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" href="icons/favicon-32.png" sizes="32x32" />
+<link rel="icon" type="image/png" href="icons/icon-192.png" sizes="192x192" />
+<link rel="stylesheet" href="style.css" />
+<script>
+  (function () {
+    var stored = localStorage.getItem("theme");
+    var prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = stored || (prefersDark ? "dark" : "light");
+  })();
+</script>
+<script src="app.js" defer></script>
+<script src="index.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" data-page="home" aria-label="PCDB home">
+      <img class="brand-logo brand-logo-light" src="icons/logo.png" alt="PCDB" width="560" height="160" />
+      <img class="brand-logo brand-logo-dark" src="icons/logo-dark.png" alt="" width="560" height="160" aria-hidden="true" />
+    </a>
+
+    <nav class="menu" aria-label="Categories">
+      <button class="menu-item" data-category="GPU">GPU</button>
+      <button class="menu-item" data-category="CPU">CPU</button>
+      <button class="menu-item" data-category="Laptops">Laptops</button>
+      <button class="menu-item" data-category="Computers">Computers</button>
+      <button class="menu-item" data-category="Phones">Phones</button>
+    </nav>
+
+    <div class="topbar-right">
+      <span id="netStatus" class="net" role="status" aria-live="polite" hidden></span>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode">
+        <img class="icon-sun" src="icons/icon-sun.png" alt="" width="18" height="18" />
+        <img class="icon-moon" src="icons/icon-moon.png" alt="" width="18" height="18" />
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="page-home" class="page">
+      <div class="home">
+        <h1 class="home-title">
+          <img class="home-logo home-logo-light" src="icons/logo.png" alt="PCDB" width="560" height="160" />
+          <img class="home-logo home-logo-dark" src="icons/logo-dark.png" alt="" width="560" height="160" aria-hidden="true" />
+        </h1>
+        <div class="searchbar home-search" role="search">
+          <input id="homeQuery" placeholder="Search a part, model or brand..." aria-label="Search a part, model or brand" />
+          <button id="homeSearchIcon" class="search-icon" aria-label="Search">
+            <img src="icons/search.png" alt="" width="18" height="18" />
+          </button>
+        </div>
+        <div class="home-actions">
+          <button id="homeFiltersToggle" class="pill home-filters-toggle" aria-expanded="false" aria-controls="filtersPanel">Filters</button>
+          <button id="homeLiveToggle" class="pill live-toggle" type="button" aria-pressed="false" title="Search every retailer live">Live</button>
+          <label class="scrape-count" title="How many results to scrape per retailer">
+            <span class="scrape-count-label">x</span>
+            <input id="homeScrapeLimit" type="number" min="0" max="50" step="1" value="10" aria-label="Results to scrape per retailer" />
+          </label>
+        </div>
+        <div id="filtersPanel" class="filters-panel home-filters" hidden>
+          <select id="filterCategory" aria-label="Category"><option value="">All categories</option></select>
+          <select id="filterBrand" aria-label="Brand"><option value="">All brands</option></select>
+          <select id="filterProvider" aria-label="Provider"><option value="">All providers</option></select>
+          <select id="filterSort" aria-label="Sort by">
+            <option value="name">Name (A-Z)</option>
+            <option value="brand">Brand (A-Z)</option>
+            <option value="category">Category (A-Z)</option>
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+          </select>
+          <label class="check"><input type="checkbox" id="filterStock" /> In stock only</label>
+          <button id="filterReset" class="pill">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-catalogue" class="page" hidden>
+      <div class="page-head">
+        <div>
+          <h1 id="catalogueTitle">Catalogue</h1>
+          <p id="catalogueSubtitle" class="muted">All products</p>
+        </div>
+        <div class="page-head-right">
+          <span class="muted">Sort: <span id="sortLabel">None</span></span>
+          <button id="filtersToggle" class="pill" aria-expanded="false" aria-controls="filtersPanel">Filters</button>
+          <button id="liveToggle" class="pill live-toggle" type="button" aria-pressed="false" title="Search every retailer live">Live</button>
+          <label class="scrape-count" title="How many results to scrape per retailer">
+            <span class="scrape-count-label">x</span>
+            <input id="scrapeLimit" type="number" min="0" max="50" step="1" value="10" aria-label="Results to scrape per retailer" />
+          </label>
+        </div>
+      </div>
+
+      <div class="searchbar" role="search">
+        <input id="filterText" placeholder="Search a part, model or brand..." aria-label="Search a part, model or brand" />
+        <button id="searchIcon" class="search-icon" aria-label="Search">
+          <img src="icons/search.png" alt="" width="18" height="18" />
+        </button>
+      </div>
+
+      <div id="productsWrap" aria-live="polite" aria-busy="true"><span class="muted">loading…</span></div>
+      <p id="liveStatus" class="muted live-status" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section id="page-product" class="page" hidden>
+      <div id="productDetail"><span class="muted">loading…</span></div>
+    </section>
+
+  </main>
+</body>
+</html>
